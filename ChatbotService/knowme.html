@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Manual Chatbot Service</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 40px; background-color: #f4f7f6; color: #333; }
+        h1, h2 { color: #2c3e50; text-align: center; }
+        .tech-tags { text-align: center; margin-bottom: 40px; }
+        .tag { background: #3498db; color: white; padding: 5px 15px; border-radius: 20px; display: inline-block; margin: 5px; font-weight: bold;}
+        .card-container { display: flex; flex-wrap: wrap; gap: 20px; justify-content: center; }
+        .card { background: white; border-radius: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); padding: 20px; width: 280px; transition: transform 0.2s; border-top: 5px solid #2c3e50; }
+        .card:hover { transform: translateY(-5px); }
+        .card h3 { margin-top: 0; color: #e74c3c; }
+        .card .icon { font-size: 40px; text-align: center; margin-bottom: 10px; }
+        .card p { line-height: 1.5; color: #555; }
+        .technical-section { background: white; border-radius: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); padding: 30px; margin-top: 40px; border-left: 5px solid #3498db; }
+        .technical-section p { line-height: 1.6; color: #444; }
+    </style>
+</head>
+<body>
+
+<h1>🤖 Conoce nuestro Chatbot Service</h1>
+
+<div class="tech-tags">
+    <p><strong>Tecnologías y Frameworks Utilizados:</strong></p>
+    <span class="tag">.NET 8.0</span>
+    <span class="tag">C#</span>
+    <span class="tag">ASP.NET Core Web API</span>
+    <span class="tag">Swagger (Documentación)</span>
+</div>
+
+<h2>¿Cómo funciona? (Paso a paso para principiantes)</h2>
+
+<div class="card-container">
+    <div class="card">
+        <div class="icon">1️⃣</div>
+        <h3>Tú saludas</h3>
+        <p>El usuario envía un mensaje como "Quiero crear un ticket" a través de una aplicación o interfaz conectada a nuestro servicio.</p>
+    </div>
+    
+    <div class="card">
+        <div class="icon">2️⃣</div>
+        <h3>El Bot procesa</h3>
+        <p>El bot guarda en su memoria tu conversación para no perder el hilo. Entiende que quieres ayuda y te pide tu <b>Nombre</b>.</p>
+    </div>
+
+    <div class="card">
+        <div class="icon">3️⃣</div>
+        <h3>Recopila datos</h3>
+        <p>Paso a paso, el bot te va guiando. Te pedirá tu <b>Correo electrónico</b> (y validará que esté bien escrito) y luego la <b>Descripción de tu problema</b>.</p>
+    </div>
+
+    <div class="card">
+        <div class="icon">4️⃣</div>
+        <h3>Confirmación</h3>
+        <p>Te muestra un resumen de todo lo que le dijiste. Si tú respondes "Sí" o "Confirmar", el bot se prepara para enviar toda la información.</p>
+    </div>
+
+    <div class="card">
+        <div class="icon">5️⃣</div>
+        <h3>Creación del Ticket</h3>
+        <p>El bot se comunica por detrás con un sistema externo (una API). Registra tu problema y te devuelve tu <b>Número de Ticket</b> final.</p>
+    </div>
+    
+    <div class="card">
+        <div class="icon">🔍</div>
+        <h3>Extras: Consultas y Cancelaciones</h3>
+        <p>En cualquier momento puedes decir "Cancelar" para detener todo y borrar tu progreso, o escribir tu número de ticket (ej. "TCK-123") para consultar su estado.</p>
+    </div>
+</div>
+
+<div class="technical-section">
+    <h2>⚙️ Detalles Técnicos y Arquitectura</h2>
+    <p>A nivel de código, este proyecto está estructurado como una <strong>ASP.NET Core Web API</strong>. Así es como funciona bajo el capó:</p>
+    <ul>
+        <li><strong>Gestión de Estado (Memoria del Bot):</strong> Se utiliza una colección <code>ConcurrentDictionary</code> dentro de un servicio Singleton (<code>ChatbotEngine</code>). Esto permite almacenar el estado de la conversación de múltiples usuarios al mismo tiempo de forma segura, usando el <code>ConversationId</code> como llave.</li>
+        <li><strong>Máquina de Estados:</strong> El progreso del usuario se maneja mediante un <code>enum</code> llamado <code>ConversationStep</code>. En cada mensaje que el usuario envía, un <code>switch</code> evalúa en qué paso se quedó (Nombre, Email, Descripción, Confirmación) para saber qué responder o validar.</li>
+        <li><strong>Validación:</strong> Las validaciones, como la comprobación del formato del correo electrónico o la detección de comandos (ej. buscar el patrón de un ticket como <em>TCK-123</em>), se realizan mediante <strong>Expresiones Regulares (Regex)</strong>.</li>
+        <li><strong>Integración con API (Mock):</strong> Para simular la conexión a un sistema externo de tickets, el controlador <code>ApiMockController</code> expone endpoints de creación y consulta. El servicio <code>ExternalApiService</code> se comunica con estos endpoints internos haciendo uso de <code>HttpClient</code> y simulando un flujo de autenticación OAuth ficticio. <em>Como mejora futura, este proceso se puede integrar con un gestor de colas como <strong>RabbitMQ</strong> para manejar el envío de la información de forma asíncrona y tolerante a fallos.</em></li>
+    </ul>
+    
+    <h3>🌐 Explorando la API con Swagger</h3>
+    <p>El proyecto incluye <strong>Swagger</strong>, una herramienta que genera una interfaz gráfica para interactuar con la API de forma directa y visual sin necesidad de usar Postman o código frontend.</p>
+    <p>Para abrirlo, asegúrate de que el proyecto esté corriendo y navega en tu explorador a la ruta <code>/swagger</code> (por ejemplo: <code>http://localhost:5080/swagger</code>). Allí podrás probar el endpoint <code>/messages</code> enviando un JSON, así como los endpoints del mock.</p>
+</div>
+
+<div class="technical-section" style="border-left-color: #e67e22; margin-bottom: 40px;">
+    <h2>🛡️ ¿Cómo probar la Resiliencia (Manejo de Errores)?</h2>
+    <p>Hemos agregado escudos de protección (<strong>try/catch</strong>) para que el bot no "explote" si el sistema de tickets falla o se desconecta. Para probar que esto funciona, vamos a simular una caída del sistema:</p>
+    <ol>
+        <li>Abre el archivo <code>Program.cs</code> en Visual Studio.</li>
+        <li>Busca la línea donde se configura la URL del cliente HTTP: <code>client.BaseAddress = new Uri("http://localhost:5080/");</code></li>
+        <li>Cambia el puerto por uno falso donde no haya nada, por ejemplo: <code>http://localhost:9999/</code>.</li>
+        <li>Ejecuta el proyecto e intenta consultar un ticket (escribiendo al bot: <em>"ver estado del ticket TCK-123"</em>) o termina de crear un ticket.</li>
+        <li><strong>El resultado:</strong> En lugar de que la aplicación colapse y devuelva un error 500 incomprensible, el bot atrapará el error y te responderá amablemente: <em>"Hubo un problema al consultar el estado de tu ticket. Por favor, intenta más tarde."</em></li>
+    </ol>
+</div>
+
+</body>
+</html>
